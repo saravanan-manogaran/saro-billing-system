@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SARO POS - Admin</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .adminPage {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 14px;
+      }
+      .adminHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .adminGrid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .adminCard {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .qrPreview {
+        width: 180px;
+        height: 180px;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      @media (min-width: 900px) {
+        .adminGrid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body data-page="admin">
+    <div class="adminPage">
+      <div class="adminHeader">
+        <h2 style="margin: 0">Admin / Settings</h2>
+        <a href="./index.html" class="secondaryBtn" style="display:inline-flex;align-items:center;justify-content:center;padding:0 14px;text-decoration:none">Back to Billing</a>
+      </div>
+
+      <div class="adminGrid">
+        <section class="adminCard">
+          <div class="sectionTitle">Unlock Admin</div>
+          <label class="field">
+            <span>Admin PIN (default: saro123)</span>
+            <input id="adminPinInput" type="password" placeholder="Enter admin pin" />
+          </label>
+          <button id="unlockBtn" class="primaryBtn" type="button">Unlock</button>
+          <div id="unlockState" class="smallNote">Locked</div>
+        </section>
+
+        <section class="adminCard">
+          <div class="sectionTitle">Restaurant & UPI Settings</div>
+          <label class="field">
+            <span>Restaurant Name</span>
+            <input id="restaurantNameInput" type="text" />
+          </label>
+          <label class="field">
+            <span>UPI ID</span>
+            <input id="upiIdInput" type="text" placeholder="example@upi" />
+          </label>
+          <label class="field">
+            <span>UPI Payee Name</span>
+            <input id="upiPayeeNameInput" type="text" />
+          </label>
+          <label class="field">
+            <span>Change Admin PIN</span>
+            <input id="newPinInput" type="password" placeholder="optional" />
+          </label>
+          <button id="saveSettingsBtn" class="primaryBtn" type="button" disabled>Save Settings</button>
+          <div class="smallNote" id="upiPreviewText">UPI link preview appears here</div>
+          <div id="adminQr" class="qrPreview" style="margin-top:10px"></div>
+        </section>
+
+        <section class="adminCard" style="grid-column:1 / -1">
+          <div class="sectionTitle">Menu Management</div>
+          <div class="menuAdminForm">
+            <input id="itemIdHidden" type="hidden" />
+            <label class="field">
+              <span>Item Name</span>
+              <input id="itemNameInput" type="text" />
+            </label>
+            <label class="field">
+              <span>Price</span>
+              <input id="itemPriceInput" type="number" min="0" step="1" />
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <select id="itemCategorySelect">
+                <option value="Breakfast">Breakfast</option>
+                <option value="Snacks">Snacks</option>
+                <option value="Meals">Meals</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Image</span>
+              <input id="itemImageInput" type="file" accept="image/*" />
+            </label>
+            <div class="formActions">
+              <button id="saveItemBtn" class="primaryBtn" type="button" disabled>Add Item</button>
+              <button id="cancelEditBtn" class="secondaryBtn" type="button" disabled>Cancel</button>
+            </div>
+          </div>
+          <div id="menuList" class="menuAdminList"></div>
+        </section>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="./admin.js"></script>
+  </body>
+  </html>
+

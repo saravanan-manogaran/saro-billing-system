@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>SARO Restaurant POS</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-page="billing">
+    <div id="pos-app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <span id="logoInitials">SR</span>
+          </div>
+          <div class="brandText">
+            <div class="restaurantNameRow">
+              <div class="restaurantName">
+                <span id="restaurantNameDisplay">SARO Restaurant</span>
+              </div>
+              <button id="settingsBtn" class="iconBtn" type="button" aria-label="Open Settings">
+                ⚙️
+              </button>
+            </div>
+            <div class="welcome" id="welcomeText">Welcome to SARO Restaurant</div>
+            <div style="margin-top: 6px">
+              <a href="./admin.html" class="secondaryBtn" style="display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; text-decoration: none; height: 38px">
+                Admin Page
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbarMeta">
+          <div class="metaLine">
+            <span class="metaLabel">Now:</span>
+            <span id="nowDateTime">--</span>
+          </div>
+          <div class="metaLine">
+            <span class="metaLabel">Bill No.:</span>
+            <span id="billNoDisplay">-</span>
+          </div>
+          <button id="themeToggle" class="themeToggle" type="button" aria-label="Toggle Dark Mode">
+            <span id="themeToggleText">Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="menuPane">
+          <div class="toolbar">
+            <div class="searchWrap">
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Search food..."
+                autocomplete="off"
+                aria-label="Search food items"
+              />
+            </div>
+            <div class="filters" id="categoryFilters" role="tablist" aria-label="Category Filters">
+              <button class="chip active" type="button" data-category="All">All</button>
+              <button class="chip" type="button" data-category="Breakfast">Breakfast</button>
+              <button class="chip" type="button" data-category="Snacks">Snacks</button>
+              <button class="chip" type="button" data-category="Meals">Meals</button>
+            </div>
+          </div>
+
+          <div class="menuGrid" id="menuGrid" aria-label="Menu Items"></div>
+        </section>
+
+        <aside class="billPane">
+          <div class="billPanel">
+            <div class="billHeader">
+              <div class="billHeaderLeft">
+                <div class="billTitle">Billing</div>
+                <div class="billSub">
+                  <span>Order Date/Time:</span>
+                  <strong id="orderDateTimeDisplay">--</strong>
+                </div>
+              </div>
+              <button id="openHistoryBtn" class="secondaryBtn" type="button">History</button>
+            </div>
+
+            <div class="actions">
+              <button id="generateBillBtn" class="primaryBtn" type="button">Generate Bill</button>
+              <button id="clearBillBtn" class="secondaryBtn" type="button">Clear Bill</button>
+              <button id="printBillBtn" class="secondaryBtn" type="button">Print Bill</button>
+              <button id="downloadPdfBtn" class="secondaryBtn" type="button">Download PDF</button>
+            </div>
+
+            <div class="tableWrap">
+              <table class="billTable">
+                <thead>
+                  <tr>
+                    <th>Item Name</th>
+                    <th class="qtyCol">Qty</th>
+                    <th class="priceCol">Price</th>
+                    <th class="totalCol">Total</th>
+                    <th class="removeCol">Remove</th>
+                  </tr>
+                </thead>
+                <tbody id="billItemsTbody"></tbody>
+                <tfoot>
+                  <tr class="grandRow">
+                    <td colspan="3" class="grandLabel">Grand Total</td>
+                    <td id="grandTotalDisplay" class="grandValue">₹ 0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="summaryRow">
+              <div class="summaryCard">
+                <div class="summaryLabel">Total items ordered</div>
+                <div class="summaryValue" id="totalItemsOrderedDisplay">0</div>
+              </div>
+              <div class="summaryCard">
+                <div class="summaryLabel">Grand total amount</div>
+                <div class="summaryValue" id="grandTotalAmountDisplay">₹ 0.00</div>
+              </div>
+            </div>
+
+            <div class="paymentCard">
+              <div class="paymentTitle">UPI Payment</div>
+              <div class="paymentGrid">
+                <div class="paymentInfo">
+                  <div class="upiLine">
+                    <div class="upiLabel">UPI ID</div>
+                    <div class="upiValue" id="upiIdDisplay">-</div>
+                  </div>
+                  <div class="upiLine">
+                    <div class="upiLabel">Amount</div>
+                    <div class="upiValue" id="upiAmountDisplay">₹ 0.00</div>
+                  </div>
+                  <div class="upiHint" id="upiLinkHint" title="UPI deep link is generated automatically.">
+                    Scan QR to pay
+                  </div>
+                  <div class="paymentActions">
+                    <button id="payNowBtn" class="secondaryBtn" type="button" disabled>Pay Now</button>
+                    <button id="copyUpiBtn" class="secondaryBtn" type="button">Copy UPI Link</button>
+                    <button id="markPaidBtn" class="primaryBtn" type="button" disabled>Mark Paid</button>
+                  </div>
+                </div>
+                <div class="qrSide">
+                  <div id="qrCode" class="qrBox" aria-label="UPI QR Code"></div>
+                  <div class="qrMeta">
+                    <div class="qrBillNo">
+                      Bill: <strong id="paymentBillNo">-</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="billPrintable" class="printOnly" aria-hidden="true">
+              <div class="printBill">
+                <div class="printHead">
+                  <div class="printBrand">
+                    <div class="printLogo" aria-hidden="true">
+                      <span id="printLogoInitials">SR</span>
+                    </div>
+                    <div>
+                      <div class="printRestaurantName" id="printRestaurantName">SARO Restaurant</div>
+                      <div class="printWelcome" id="printWelcome">Welcome to SARO Restaurant</div>
+                    </div>
+                  </div>
+                  <div class="printMeta">
+                    <div>Order Date/Time: <strong id="printOrderDateTime">--</strong></div>
+                    <div>Bill No.: <strong id="printBillNo">-</strong></div>
+                  </div>
+                </div>
+                <table class="printTable">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Qty</th>
+                      <th>Price</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="printBillItemsTbody"></tbody>
+                </table>
+                <div class="printTotals">
+                  <div class="printGrandRow">
+                    <span>Grand Total</span>
+                    <strong id="printGrandTotal">₹ 0.00</strong>
+                  </div>
+                </div>
+                <div class="printFooter">Thank you! </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <div id="loadingOverlay" class="loadingOverlay" aria-hidden="true">
+        <div class="spinner"></div>
+        <div class="loadingText">Generating Bill...</div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div id="successPopup" class="successPopup" aria-hidden="true">
+        <div class="successCard">
+          <div class="successTick" aria-hidden="true">✔</div>
+          <div class="successText">Payment successful, thank you for your order</div>
+        </div>
+      </div>
+
+      <!-- Settings/Admin Modal -->
+      <div id="settingsModal" class="modalOverlay" aria-hidden="true">
+        <div class="modal">
+          <div class="modalHeader">
+            <div class="modalTitle">Settings / Admin</div>
+            <button id="closeSettingsBtn" class="iconBtn" type="button" aria-label="Close Settings">✕</button>
+          </div>
+
+          <div class="modalBody">
+            <div class="adminGuard">
+              <div class="adminGuardTitle">Admin PIN (optional)</div>
+              <div class="adminGuardRow">
+                <input id="adminPinInput" type="password" placeholder="Enter PIN" autocomplete="off" />
+                <button id="unlockAdminBtn" class="secondaryBtn" type="button">Unlock</button>
+              </div>
+              <div class="smallNote">If no PIN is set, admin edits are allowed.</div>
+            </div>
+
+            <div class="settingsGrid">
+              <div class="settingsSection">
+                <div class="sectionTitle">Restaurant</div>
+                <label class="field">
+                  <span>Restaurant Name</span>
+                  <input id="restaurantNameInput" type="text" />
+                </label>
+                <div class="fieldRow">
+                  <label class="field">
+                    <span>Logo (optional image)</span>
+                    <input id="logoFileInput" type="file" accept="image/*" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="settingsSection">
+                <div class="sectionTitle">UPI</div>
+                <label class="field">
+                  <span>UPI ID</span>
+                  <input id="upiIdInput" type="text" placeholder="example@bank" />
+                </label>
+                <label class="field">
+                  <span>Payee Name</span>
+                  <input id="upiPayeeNameInput" type="text" placeholder="SARO Restaurant" />
+                </label>
+              </div>
+
+              <div class="settingsSection">
+                <div class="sectionTitle">Default Admin PIN (optional)</div>
+                <label class="field">
+                  <span>Set/Change PIN</span>
+                  <input id="setAdminPinInput" type="password" placeholder="Leave blank to keep existing" autocomplete="off" />
+                </label>
+                <div class="saveRow">
+                  <button id="saveSettingsBtn" class="primaryBtn" type="button" disabled>Save Settings</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="menuAdmin">
+              <div class="menuAdminHeader">
+                <div>
+                  <div class="sectionTitle">Menu Items</div>
+                  <div class="smallNote">Add, edit prices, upload images, or remove items.</div>
+                </div>
+              </div>
+
+              <div class="menuAdminForm">
+                <input id="itemIdHidden" type="hidden" />
+                <label class="field">
+                  <span>Item Name</span>
+                  <input id="itemNameInput" type="text" placeholder="Idly" />
+                </label>
+                <label class="field">
+                  <span>Price</span>
+                  <input id="itemPriceInput" type="number" min="0" step="1" placeholder="35" />
+                </label>
+                <label class="field">
+                  <span>Category</span>
+                  <select id="itemCategorySelect">
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Meals">Meals</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Image</span>
+                  <input id="itemImageInput" type="file" accept="image/*" />
+                </label>
+                <div class="formActions">
+                  <button id="addOrUpdateItemBtn" class="primaryBtn" type="button" disabled>Add Item</button>
+                  <button id="cancelEditItemBtn" class="secondaryBtn" type="button" disabled>Cancel</button>
+                </div>
+              </div>
+
+              <div class="menuAdminList" id="menuAdminList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order History Modal -->
+      <div id="historyModal" class="modalOverlay" aria-hidden="true">
+        <div class="modal">
+          <div class="modalHeader">
+            <div class="modalTitle">Order History</div>
+            <button id="closeHistoryBtn" class="iconBtn" type="button" aria-label="Close History">✕</button>
+          </div>
+          <div class="modalBody">
+            <div class="historyToolbar">
+              <button id="clearHistoryBtn" class="secondaryBtn" type="button">Clear History</button>
+            </div>
+            <div class="historyList" id="ordersList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR / PDF / canvas libs (CDN, no build tools) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
+
